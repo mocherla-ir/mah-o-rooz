@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ماه و روز | برنامه‌ریز ماهانه و روزانه</title>
+<meta name="description" content="برنامه‌ریز ماه و روز: اول ماه هدف‌های ماه را بنویس، هر روز کارهای روز را بنویس، و دستیار میوز یادآوری‌ات می‌کند.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fff8f0; --ink:#3d2b33; --ink-soft:#7a5c66;
+  --sage:#8fae94; --sage-deep:#5f7f66; --sage-soft:#dce8dc;
+  --pink:#e87a9a; --pink-deep:#c2185b; --pink-soft:#fbe3ea;
+  --gold:#f2b749; --mint:#7fc8a9;
+  --card:rgba(255,255,255,.72); --card-border:rgba(255,255,255,.9);
+  --shadow:0 18px 40px rgba(93,47,63,.16);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Vazirmatn',Tahoma,sans-serif;color:var(--ink);
+  min-height:100vh;overflow-x:hidden;
+  background:linear-gradient(135deg,#fde8ef 0%,#fff6ec 35%,#e4efe6 70%,#dfeef5 100%);
+  background-attachment:fixed;
+}
+/* ===== پس‌زمینه متحرک سه‌بعدی ===== */
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.blob.b1{width:46vw;height:46vw;background:#f9a8c0;top:-12vw;right:-8vw}
+.blob.b2{width:40vw;height:40vw;background:#a8d5b5;bottom:-14vw;left:-6vw;animation-delay:-6s}
+.blob.b3{width:30vw;height:30vw;background:#ffd98e;top:38%;left:32%;animation-delay:-12s;opacity:.4}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(4vw,-3vh,0) scale(1.15)}}
+.shape{position:absolute;opacity:.5;animation:float3d 14s ease-in-out infinite;transform-style:preserve-3d}
+.shape.ring{width:74px;height:74px;border:10px solid rgba(194,24,91,.35);border-radius:50%;top:16%;left:6%;animation-delay:-3s}
+.shape.cube{width:52px;height:52px;background:linear-gradient(135deg,rgba(143,174,148,.55),rgba(95,127,102,.55));border-radius:14px;top:64%;right:4%;transform:rotate(24deg);animation-delay:-7s}
+.shape.dot{width:22px;height:22px;background:var(--gold);border-radius:50%;top:8%;right:38%;animation-delay:-10s}
+.shape.tri{width:0;height:0;border-right:26px solid transparent;border-left:26px solid transparent;border-bottom:44px solid rgba(232,122,154,.4);top:78%;left:16%;animation-delay:-5s}
+@keyframes float3d{
+  0%,100%{transform:translateY(0) rotateX(0deg) rotateY(0deg)}
+  50%{transform:translateY(-26px) rotateX(18deg) rotateY(24deg)}
+}
+/* ===== چیدمان ===== */
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:18px 16px 120px}
+header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--spring) both}
+.hero h1{font-size:clamp(30px,6vw,46px);font-weight:900;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--pink-deep),#7a4a8a 55%,var(--sage-deep));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--ink-soft);font-size:15px;margin-top:6px}
+.hero .today-chip{display:inline-block;margin-top:12px;background:var(--card);border:1px solid var(--card-border);
+  backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(93,47,63,.1)}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:20px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+/* ===== کارت‌ها با افکت سه‌بعدی ===== */
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:26px;
+  backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:20px;
+  transform-style:preserve-3d;transition:transform .35s var(--spring),box-shadow .35s;
+  will-change:transform;animation:popIn .7s var(--spring) both}
+.card:nth-child(2){animation-delay:.08s}
+.card h2{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h2 .ico{font-size:22px}
+.sub{color:var(--ink-soft);font-size:13.5px;margin-top:4px;line-height:1.8}
+.month-panel{position:sticky;top:16px}
+@media(max-width:860px){.month-panel{position:static}}
+/* ناوبری ماه و روز */
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}
+.navrow .title{font-weight:900;font-size:19px}
+.arrow{width:42px;height:42px;border:none;border-radius:14px;cursor:pointer;font-size:19px;
+  background:linear-gradient(145deg,#fff,#f3e3ea);color:var(--pink-deep);
+  box-shadow:0 6px 0 #e3cdd6,0 10px 18px rgba(93,47,63,.14);transition:transform .15s var(--spring),box-shadow .15s}
+.arrow:hover{transform:translateY(-2px)}
+.arrow:active{transform:translateY(3px);box-shadow:0 2px 0 #e3cdd6}
+.today-btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;
+  background:var(--sage-soft);color:var(--sage-deep);border-radius:999px;padding:8px 14px;
+  box-shadow:0 4px 0 #c3d4c4;transition:transform .15s var(--spring)}
+.today-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c3d4c4}
+/* نوار روزهای ماه */
+.weekstrip{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:thin}
+.day-chip{flex:0 0 auto;width:46px;padding:8px 0 7px;text-align:center;border-radius:15px;cursor:pointer;
+  background:rgba(255,255,255,.65);border:1.5px solid transparent;font-family:inherit;
+  transition:transform .2s var(--spring),background .2s,border-color .2s}
+.day-chip:hover{transform:translateY(-3px) scale(1.05)}
+.day-chip .wd{font-size:10.5px;color:var(--ink-soft);display:block}
+.day-chip .dn{font-size:16px;font-weight:800;display:block;line-height:1.3}
+.day-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--pink);margin:3px auto 0;opacity:0}
+.day-chip.has .dot{opacity:1}
+.day-chip.sel{background:linear-gradient(160deg,var(--pink),var(--pink-deep));color:#fff;border-color:#fff;
+  box-shadow:0 10px 20px rgba(194,24,91,.35);transform:translateY(-3px) scale(1.06)}
+.day-chip.sel .wd{color:#ffe3ec}
+.day-chip.is-today{border-color:var(--sage-deep)}
+/* فرم افزودن */
+.addrow{display:flex;gap:8px;margin-top:14px}
+.addrow input{flex:1;font-family:inherit;font-size:15px;border:2px solid #f0dbe2;border-radius:16px;
+  padding:12px 14px;background:rgba(255,255,255,.85);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+.addrow input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(232,122,154,.18)}
+.btn3d{border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;color:#fff;
+  background:linear-gradient(160deg,var(--pink),var(--pink-deep));border-radius:16px;padding:12px 20px;
+  box-shadow:0 5px 0 #9c0e45,0 12px 20px rgba(194,24,91,.25);transition:transform .15s var(--spring),box-shadow .15s}
+.btn3d:hover{transform:translateY(-2px)}
+.btn3d:active{transform:translateY(3px);box-shadow:0 1px 0 #9c0e45}
+.btn3d.green{background:linear-gradient(160deg,#a9c8ad,var(--sage-deep));box-shadow:0 5px 0 #486b50,0 12px 20px rgba(95,127,102,.25)}
+.btn3d.green:active{box-shadow:0 1px 0 #486b50}
+/* لیست کارها */
+.tasks{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.task{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.8);
+  border:1.5px solid rgba(240,219,226,.9);border-radius:16px;padding:11px 12px;
+  animation:taskIn .45s var(--spring) both;transition:transform .2s var(--spring),box-shadow .2s}
+@keyframes taskIn{from{opacity:0;transform:translateY(-12px) scale(.97) rotateX(12deg)}to{opacity:1;transform:none}}
+.task:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(93,47,63,.1)}
+.task .check{flex:0 0 auto;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2.5px solid var(--sage);
+  background:#fff;display:grid;place-items:center;font-size:15px;color:#fff;transition:all .25s var(--spring);font-family:inherit}
+.task.done .check{background:linear-gradient(160deg,var(--mint),var(--sage-deep));border-color:var(--sage-deep);transform:scale(1.12) rotate(-8deg)}
+.task .txt{flex:1;font-size:15px;line-height:1.7;word-break:break-word}
+.task.done .txt{color:#9a8a90;text-decoration:line-through}
+.task .mini{flex:0 0 auto;border:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;
+  border-radius:10px;padding:6px 10px;background:var(--sage-soft);color:var(--sage-deep);transition:transform .15s var(--spring)}
+.task .mini:hover{transform:scale(1.07)}
+.task .del{flex:0 0 auto;border:none;cursor:pointer;background:none;font-size:17px;color:#c9a6b2;line-height:1;padding:4px}
+.task .del:hover{color:var(--pink-deep);transform:scale(1.2)}
+.empty{color:var(--ink-soft);font-size:14px;text-align:center;padding:18px 8px 6px;line-height:1.9}
+/* پیشرفت */
+.progress{margin-top:16px}
+.progress .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.bar{height:12px;border-radius:999px;background:#f0dde3;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--gold));
+  width:0%;transition:width .8s var(--spring)}
+.ringwrap{display:flex;align-items:center;gap:14px;margin-top:14px}
+.ring{width:74px;height:74px;flex:0 0 auto;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .bg{stroke:#f0dde3}
+.ring .fg{stroke:url(#ringGrad);stroke-dasharray:201;stroke-dashoffset:201;transition:stroke-dashoffset .8s var(--spring)}
+.ringtxt{font-weight:900;font-size:15px}
+.ringtxt small{display:block;font-weight:500;color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+/* ===== دستیار میوز ===== */
+.assistant{position:fixed;z-index:50;bottom:18px;left:18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:min(340px,calc(100vw - 36px))}
+.bubble{background:#fff;border:2px solid var(--pink-soft);border-radius:20px 20px 20px 6px;
+  box-shadow:0 16px 34px rgba(93,47,63,.22);padding:13px 15px;font-size:14.5px;line-height:1.9;
+  animation:bubbleIn .5s var(--spring) both;position:relative}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
+.bubble .who{font-size:11.5px;font-weight:800;color:var(--pink-deep);display:block;margin-bottom:2px}
+.bubble .nextbtn{margin-top:9px;border:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:800;
+  background:var(--pink-soft);color:var(--pink-deep);border-radius:999px;padding:6px 13px;transition:transform .15s var(--spring)}
+.bubble .nextbtn:hover{transform:scale(1.06)}
+.muse-row{display:flex;align-items:flex-end;gap:10px}
+.muse{width:86px;height:86px;border-radius:50%;cursor:pointer;border:3.5px solid #fff;
+  box-shadow:0 14px 28px rgba(93,47,63,.3);overflow:hidden;background:linear-gradient(160deg,#f6ecd9,#e8dcc8);
+  animation:bob 3.2s ease-in-out infinite;transition:transform .25s var(--spring);flex:0 0 auto}
+.muse:hover{transform:scale(1.08) rotate(-3deg)}
+.muse img{width:100%;height:100%;object-fit:cover;display:block}
+.muse .fallback{width:100%;height:100%;display:none;place-items:center;font-size:34px;font-weight:900;color:var(--sage-deep)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.muse.cheer{animation:cheer .8s var(--spring)}
+@keyframes cheer{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(-6deg) translateY(-10px)}60%{transform:scale(1.05) rotate(5deg)}100%{transform:scale(1)}}
+.muse-hint{font-size:11.5px;color:var(--ink-soft);background:rgba(255,255,255,.75);border-radius:999px;padding:4px 10px}
+/* کاغذرنگی */
+.confetti{position:fixed;top:-14px;z-index:99;width:11px;height:16px;border-radius:2px;pointer-events:none;
+  animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+footer{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:26px;line-height:2}
+@media(max-width:560px){
+  .wrap{padding:14px 12px 150px}
+  .card{padding:16px}
+  .muse{width:72px;height:72px}
+  .assistant{bottom:12px;left:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="shape ring"></div><div class="shape cube"></div><div class="shape dot"></div><div class="shape tri"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#e87a9a"/><stop offset="100%" stop-color="#f2b749"/>
+</linearGradient></defs></svg>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>ماه و روز</h1>
+    <p>اول ماه هدف‌هات رو بنویس، هر روز کارهات رو بنویس — میوز یادآوری‌ت می‌کنه</p>
+    <span class="today-chip" id="todayChip">…</span>
+  </header>
+
+  <div class="layout">
+    <!-- کارهای روز -->
+    <main class="card" id="dayCard">
+      <h2><span class="ico">🗓️</span> کارهای امروز</h2>
+      <div class="navrow">
+        <button class="arrow" id="prevDay" aria-label="روز قبل">‹</button>
+        <div class="title" id="dayTitle">…</div>
+        <button class="arrow" id="nextDay" aria-label="روز بعد">›</button>
+      </div>
+      <button class="today-btn" id="backToday" style="display:none">↩ برگرد به امروز</button>
+      <div class="weekstrip" id="weekStrip"></div>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 74 74">
+          <circle class="bg" cx="37" cy="37" r="32"></circle>
+          <circle class="fg" id="ringFg" cx="37" cy="37" r="32"></circle>
+        </svg>
+        <div class="ringtxt"><span id="dayProgressTxt">۰ از ۰ کار</span><small id="dayProgressSub">هنوز کاری برای امروز ننوشتی</small></div>
+      </div>
+      <div class="addrow">
+        <input id="dayInput" type="text" placeholder="کار امروز رو بنویس… (Enter هم می‌شه)" maxlength="140">
+        <button class="btn3d" id="addDayBtn">＋ اضافه</button>
+      </div>
+      <ul class="tasks" id="dayTasks"></ul>
+    </main>
+
+    <!-- هدف‌های ماه — گوشه ثابت -->
+    <aside class="card month-panel" id="monthCard">
+      <h2><span class="ico">🌙</span> هدف‌های این ماه</h2>
+      <p class="sub">اول ماه این‌ها رو بنویس؛ هر روز همین‌جا جلوی چشمت می‌مونن.</p>
+      <div class="navrow">
+        <button class="arrow" id="prevMonth" aria-label="ماه قبل">‹</button>
+        <div class="title" id="monthTitle">…</div>
+        <button class="arrow" id="nextMonth" aria-label="ماه بعد">›</button>
+      </div>
+      <div class="addrow">
+        <input id="monthInput" type="text" placeholder="هدف این ماه چیه؟…" maxlength="140">
+        <button class="btn3d green" id="addMonthBtn">＋ اضافه</button>
+      </div>
+      <ul class="tasks" id="monthTasks"></ul>
+      <div class="progress">
+        <div class="lbl"><span>پیشرفت ماه</span><span id="monthPct">۰٪</span></div>
+        <div class="bar"><i id="monthBar"></i></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>ساخته‌شده با 💗 برای حانیه — داده‌ها توی همین مرورگر ذخیره می‌شن<br>میوز، دستیار توست؛ روش بزن تا یادآوری بعدی رو بگه</footer>
+</div>
+
+<!-- دستیار میوز -->
+<div class="assistant">
+  <div class="bubble" id="bubble">
+    <span class="who">میوز • دستیار تو</span>
+    <span id="bubbleText">سلام حانیه! 👋</span><br>
+    <button class="nextbtn" id="nextMsgBtn">یادآوری بعدی ←</button>
+  </div>
+  <div class="muse-row">
+    <div class="muse" id="museAvatar" title="میوز — بزن روش!">
+      <img src="avatar.webp" alt="میوز، دستیار تو" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <div class="fallback">م</div>
+    </div>
+    <span class="muse-hint">👆 روی من بزن، یادآوری می‌کنم</span>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ===== ابزار تاریخ شمسی (با Intl، بدون کتابخانه) ===== */
+const FA_DIGITS='۰۱۲۳۴۵۶۷۸۹';
+const fa=n=>String(n).replace(/\d/g,d=>FA_DIGITS[d]);
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const dtf=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'});
+function parts(date){
+  const o={};
+  for(const p of dtf.formatToParts(date)){
+    if(p.type==='weekday')o.wd=p.value;
+    if(p.type==='day')o.jd=+p.value;
+    if(p.type==='month')o.jm=+p.value;
+    if(p.type==='year')o.jy=+p.value;
+  }
+  return o;
+}
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayKey=d=>{const p=parts(d);return p.jy+'-'+p.jm+'-'+p.jd};
+const monthKey=d=>{const p=parts(d);return p.jy+'-'+p.jm};
+function firstOfMonth(d){let x=new Date(d);while(parts(x).jd>1)x=addDays(x,-1);return x}
+function daysInMonth(d){const f=firstOfMonth(d);let n=0;while(parts(addDays(f,n)).jm===parts(f).jm)n++;return n}
+
+/* ===== داده‌ها (localStorage) ===== */
+const LS='mahoroz-v1';
+let store={months:{},days:{}};
+try{const raw=localStorage.getItem(LS);if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object')store=p;}}catch(e){}
+store.months=store.months||{};store.days=store.days||{};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ===== وضعیت ===== */
+let selected=new Date();
+const todayKey=dayKey(new Date());
+const $=id=>document.getElementById(id);
+const esc=s=>s;
+
+/* ===== رندر: روز ===== */
+function renderDay(){
+  const p=parts(selected),k=dayKey(selected);
+  $('dayTitle').textContent=p.wd+' '+fa(p.jd)+' '+MONTHS[p.jm-1]+' '+fa(p.jy);
+  $('backToday').style.display=(k===todayKey)?'none':'inline-block';
+  const list=store.days[k]||[];
+  const done=list.filter(t=>t.done).length;
+  const pct=list.length?Math.round(done/list.length*100):0;
+  $('ringFg').style.strokeDashoffset=201*(1-pct/100);
+  $('dayProgressTxt').textContent=fa(done)+' از '+fa(list.length)+' کار انجام شده';
+  $('dayProgressSub').textContent=list.length===0?'هنوز کاری برای امروز ننوشتی':
+    done===list.length?'همه کارهای امروز تمومه، آفرین! 🎉':fa(list.length-done)+' کار مونده — ادامه بده، تو می‌تونی 💪';
+  const ul=$('dayTasks');ul.innerHTML='';
+  if(!list.length){ul.innerHTML='<li class="empty">هنوز کاری برای امروز ننوشتی ✍️<br>اولین کار رو بالا بنویس</li>';}
+  list.forEach(t=>{
+    const li=document.createElement('li');li.className='task'+(t.done?' done':'');
+    const c=document.createElement('button');c.className='check';c.textContent=t.done?'✓':'';
+    c.setAttribute('aria-label','انجام شد');
+    c.onclick=()=>{t.done=!t.done;save();renderAll();if(t.done)onTaskDone();};
+    const s=document.createElement('span');s.className='txt';s.textContent=t.text;
+    const del=document.createElement('button');del.className='del';del.textContent='✕';del.setAttribute('aria-label','حذف');
+    del.onclick=()=>{store.days[k]=list.filter(x=>x.id!==t.id);save();renderAll();};
+    li.append(c,s,del);ul.appendChild(li);
+  });
+  renderStrip();
+}
+
+/* ===== رندر: نوار روزهای ماه ===== */
+function renderStrip(){
+  const f=firstOfMonth(selected),dim=daysInMonth(selected),fp=parts(f);
+  const strip=$('weekStrip');strip.innerHTML='';
+  for(let d=1;d<=dim;d++){
+    const date=addDays(f,d-1),pp=parts(date),k=dayKey(date);
+    const b=document.createElement('button');
+    b.className='day-chip'+(k===dayKey(selected)?' sel':'')+(k===todayKey?' is-today':'')+((store.days[k]||[]).length?' has':'');
+    const wd=document.createElement('span');wd.className='wd';wd.textContent=pp.wd.slice(0,2);
+    const dn=document.createElement('span');dn.className='dn';dn.textContent=fa(d);
+    const dot=document.createElement('span');dot.className='dot';
+    b.append(wd,dn,dot);
+    b.onclick=()=>{selected=date;renderAll();};
+    strip.appendChild(b);
+  }
+}
+
+/* ===== رندر: ماه ===== */
+function renderMonth(){
+  const p=parts(selected),k=monthKey(selected);
+  $('monthTitle').textContent=MONTHS[p.jm-1]+' '+fa(p.jy);
+  const list=store.months[k]||[];
+  const done=list.filter(t=>t.done).length;
+  const pct=list.length?Math.round(done/list.length*100):0;
+  $('monthBar').style.width=pct+'%';
+  $('monthPct').textContent=fa(pct)+'٪';
+  const ul=$('monthTasks');ul.innerHTML='';
+  if(!list.length){ul.innerHTML='<li class="empty">هنوز هدفی برای این ماه ننوشتی 🌙<br>اول ماه این‌جا بنویس</li>';}
+  list.forEach(t=>{
+    const li=document.createElement('li');li.className='task'+(t.done?' done':'');
+    const c=document.createElement('button');c.className='check';c.textContent=t.done?'✓':'';
+    c.setAttribute('aria-label','انجام شد');
+    c.onclick=()=>{t.done=!t.done;save();renderAll();};
+    const s=document.createElement('span');s.className='txt';s.textContent=t.text;
+    const to=document.createElement('button');to.className='mini';to.textContent='＋ امروز';
+    to.title='اضافه به کارهای امروز';
+    to.onclick=()=>{const dk=dayKey(selected);(store.days[dk]=store.days[dk]||[]).push({id:uid(),text:t.text,done:false});save();renderAll();flashBubble('«'+t.text+'» رو گذاشتم توی کارهای امروزت 📌');};
+    const del=document.createElement('button');del.className='del';del.textContent='✕';del.setAttribute('aria-label','حذف');
+    del.onclick=()=>{store.months[k]=list.filter(x=>x.id!==t.id);save();renderAll();};
+    li.append(c,s,to,del);ul.appendChild(li);
+  });
+}
+
+/* ===== دستیار میوز ===== */
+const PRAISE=['آفرین حانیه! یه کار دیگه هم تموم شد ✨','عالیه! داری جلو می‌ری 👏','یه قدم دیگه به هدف نزدیک‌تر شدی 🌸','همینه! همین‌طوری ادامه بده 💪'];
+let msgIdx=0,msgTimer=null;
+function buildMessages(){
+  const h=new Date().getHours();
+  const greet=h<12?'صبح بخیر حانیه! ☀️':h<17?'ظهر بخیر حانیه! 🌤️':h<20?'عصر بخیر حانیه! 🌇':'شب بخیر حانیه! 🌙';
+  const dk=dayKey(selected),today=store.days[dk]||[];
+  const left=today.filter(t=>!t.done);
+  const mk=monthKey(selected),goals=(store.months[mk]||[]).filter(t=>!t.done);
+  const msgs=[greet+' امروز '+fa(today.length)+' کار داری.'];
+  if(left.length)msgs.push('امروز '+fa(left.length)+' کار مونده؛ اولیش اینه: «'+left[0].text+'» 📌');
+  else if(today.length)msgs.push('همه کارهای امروز تمومه! 🎉 تو فوق‌العاده‌ای، حانیه!');
+  else msgs.push('برای امروز هنوز کاری ننوشتی؛ یه کار کوچیک بنویس تا روزت شروع بشه ✍️');
+  if(goals.length)msgs.push('یادت نره، هدف این ماه: «'+goals[0].text+'» 🌙');
+  if(left.length>1)msgs.push('بعد از «'+left[0].text+'»، نوبت «'+left[1].text+'»ـه. قدم‌به‌قدم 😉');
+  msgs.push('من این‌جام تا یادآوری‌ت کنم؛ هر وقت خواستی روی من بزن 💗');
+  return msgs;
+}
+function showBubble(text){
+  const b=$('bubbleText');
+  const bub=$('bubble');
+  bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
+  b.textContent=text;
+}
+function flashBubble(text){showBubble(text);msgIdx=0;restartMsgTimer();}
+function cycleMsg(){const m=buildMessages();msgIdx=(msgIdx+1)%m.length;showBubble(m[msgIdx]);}
+function restartMsgTimer(){clearInterval(msgTimer);msgTimer=setInterval(cycleMsg,45000);}
+function refreshAssistant(){const m=buildMessages();showBubble(m[msgIdx%m.length]);}
+function cheer(){
+  const av=$('museAvatar');av.classList.remove('cheer');void av.offsetWidth;av.classList.add('cheer');
+  confetti();
+}
+function confetti(){
+  const colors=['#e87a9a','#c2185b','#f2b749','#7fc8a9','#8fae94','#ffd98e'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2.2+Math.random()*1.8)+'s';
+    c.style.animationDelay=(Math.random()*.5)+'s';
+    c.style.transform='rotate('+Math.random()*360+'deg)';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4800);
+  }
+}
+function onTaskDone(){
+  const dk=dayKey(selected),list=store.days[dk]||[];
+  if(list.length&&list.every(t=>t.done)){
+    flashBubble('همه کارهای امروز تموم شد! 🎉🎊 آفرین حانیه، تو عالی‌ای!');
+    cheer();
+  }else{
+    flashBubble(PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+  }
+}
+
+/* ===== افکت سه‌بعدی کارت‌ها ===== */
+document.querySelectorAll('.card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform='perspective(900px) rotateY('+(x*5)+'deg) rotateX('+(-y*5)+'deg) translateY(-2px)';
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='';});
+});
+
+/* ===== رویدادها ===== */
+function addDay(){
+  const inp=$('dayInput'),v=inp.value.trim();if(!v)return;
+  const k=dayKey(selected);(store.days[k]=store.days[k]||[]).push({id:uid(),text:v,done:false});
+  inp.value='';save();renderAll();refreshAssistant();
+}
+function addMonth(){
+  const inp=$('monthInput'),v=inp.value.trim();if(!v)return;
+  const k=monthKey(selected);(store.months[k]=store.months[k]||[]).push({id:uid(),text:v,done:false});
+  inp.value='';save();renderAll();refreshAssistant();
+}
+$('addDayBtn').onclick=addDay;
+$('dayInput').addEventListener('keydown',e=>{if(e.key==='Enter')addDay();});
+$('addMonthBtn').onclick=addMonth;
+$('monthInput').addEventListener('keydown',e=>{if(e.key==='Enter')addMonth();});
+$('prevDay').onclick=()=>{selected=addDays(selected,-1);renderAll();};
+$('nextDay').onclick=()=>{selected=addDays(selected,1);renderAll();};
+$('backToday').onclick=()=>{selected=new Date();renderAll();};
+$('prevMonth').onclick=()=>{selected=addDays(firstOfMonth(selected),-1);selected=firstOfMonth(selected);renderAll();};
+$('nextMonth').onclick=()=>{selected=addDays(firstOfMonth(selected),daysInMonth(selected));renderAll();};
+$('nextMsgBtn').onclick=cycleMsg;
+$('museAvatar').onclick=cycleMsg;
+
+/* ===== شروع ===== */
+function renderAll(){renderDay();renderMonth();}
+(function init(){
+  const tp=parts(new Date());
+  $('todayChip').textContent='امروز: '+tp.wd+' '+fa(tp.jd)+' '+MONTHS[tp.jm-1]+' '+fa(tp.jy);
+  renderAll();refreshAssistant();restartMsgTimer();
+})();
+</script>
+</body>
+</html>
