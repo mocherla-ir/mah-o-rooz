@@ -261,13 +261,15 @@ const FA_DIGITS='۰۱۲۳۴۵۶۷۸۹';
 const fa=n=>String(n).replace(/\d/g,d=>FA_DIGITS[d]);
 const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const dtf=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'});
+/* formatToParts برمی‌گرداند «۹» و «۱۴۰۵» با رقم فارسی — + روی آن NaN می‌دهد، پس رقم‌ها را لاتین می‌کنیم */
+const toNum=s=>+String(s).replace(/[۰-۹]/g,d=>FA_DIGITS.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 function parts(date){
   const o={};
   for(const p of dtf.formatToParts(date)){
     if(p.type==='weekday')o.wd=p.value;
-    if(p.type==='day')o.jd=+p.value;
-    if(p.type==='month')o.jm=+p.value;
-    if(p.type==='year')o.jy=+p.value;
+    if(p.type==='day')o.jd=toNum(p.value);
+    if(p.type==='month')o.jm=toNum(p.value);
+    if(p.type==='year')o.jy=toNum(p.value);
   }
   return o;
 }
