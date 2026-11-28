@@ -52,10 +52,10 @@ header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--sp
 .hero .today-chip{display:inline-block;margin-top:12px;background:var(--card);border:1px solid var(--card-border);
   backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(93,47,63,.1)}
 @keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
-.layout{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:20px;align-items:start}
-@media(max-width:860px){.layout{grid-template-columns:1fr}.month-panel{order:-1;position:static}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;margin-top:20px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.month-panel{order:-1;position:static}}
 /* ===== کارت‌ها با افکت سه‌بعدی ===== */
-.card{background:var(--card);border:1px solid var(--card-border);border-radius:26px;
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:26px;min-width:0;
   backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:20px;
   transform-style:preserve-3d;transition:transform .35s var(--spring),box-shadow .35s;
   will-change:transform;animation:popIn .7s var(--spring) both}
@@ -78,7 +78,7 @@ header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--sp
   box-shadow:0 4px 0 #c3d4c4;transition:transform .15s var(--spring)}
 .today-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c3d4c4}
 /* نوار روزهای ماه */
-.weekstrip{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:thin}
+.weekstrip{display:flex;gap:7px;overflow-x:auto;min-width:0;padding:10px 2px 12px;scrollbar-width:thin}
 .day-chip{flex:0 0 auto;width:46px;padding:8px 0 7px;text-align:center;border-radius:15px;cursor:pointer;
   background:rgba(255,255,255,.65);border:1.5px solid transparent;font-family:inherit;
   transition:transform .2s var(--spring),background .2s,border-color .2s}
@@ -93,7 +93,7 @@ header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--sp
 .day-chip.is-today{border-color:var(--sage-deep)}
 /* فرم افزودن */
 .addrow{display:flex;gap:8px;margin-top:14px}
-.addrow input{flex:1;font-family:inherit;font-size:16px;border:2px solid #f0dbe2;border-radius:16px;
+.addrow input{flex:1;min-width:0;font-family:inherit;font-size:16px;border:2px solid #f0dbe2;border-radius:16px;
   padding:12px 14px;background:rgba(255,255,255,.85);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
 .addrow input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(232,122,154,.18)}
 .btn3d{border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;color:#fff;
@@ -113,7 +113,7 @@ header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--sp
 .task .check{flex:0 0 auto;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2.5px solid var(--sage);
   background:#fff;display:grid;place-items:center;font-size:15px;color:#fff;transition:all .25s var(--spring);font-family:inherit}
 .task.done .check{background:linear-gradient(160deg,var(--mint),var(--sage-deep));border-color:var(--sage-deep);transform:scale(1.12) rotate(-8deg)}
-.task .txt{flex:1;font-size:15px;line-height:1.7;word-break:break-word}
+.task .txt{flex:1;min-width:0;font-size:15px;line-height:1.7;word-break:break-word}
 .task.done .txt{color:#9a8a90;text-decoration:line-through}
 .task .mini{flex:0 0 auto;border:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;
   border-radius:10px;padding:6px 10px;background:var(--sage-soft);color:var(--sage-deep);transition:transform .15s var(--spring)}
