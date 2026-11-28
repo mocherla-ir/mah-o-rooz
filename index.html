@@ -53,7 +53,7 @@ header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--sp
   backdrop-filter:blur(10px);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(93,47,63,.1)}
 @keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 .layout{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:20px;align-items:start}
-@media(max-width:860px){.layout{grid-template-columns:1fr}}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.month-panel{order:-1;position:static}}
 /* ===== کارت‌ها با افکت سه‌بعدی ===== */
 .card{background:var(--card);border:1px solid var(--card-border);border-radius:26px;
   backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:20px;
@@ -93,7 +93,7 @@ header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--sp
 .day-chip.is-today{border-color:var(--sage-deep)}
 /* فرم افزودن */
 .addrow{display:flex;gap:8px;margin-top:14px}
-.addrow input{flex:1;font-family:inherit;font-size:15px;border:2px solid #f0dbe2;border-radius:16px;
+.addrow input{flex:1;font-family:inherit;font-size:16px;border:2px solid #f0dbe2;border-radius:16px;
   padding:12px 14px;background:rgba(255,255,255,.85);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
 .addrow input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(232,122,154,.18)}
 .btn3d{border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;color:#fff;
@@ -145,16 +145,24 @@ header.hero{text-align:center;padding:26px 10px 8px;animation:popIn .7s var(--sp
   background:var(--pink-soft);color:var(--pink-deep);border-radius:999px;padding:6px 13px;transition:transform .15s var(--spring)}
 .bubble .nextbtn:hover{transform:scale(1.06)}
 .muse-row{display:flex;align-items:flex-end;gap:10px}
-.muse{width:86px;height:86px;border-radius:50%;cursor:pointer;border:3.5px solid #fff;
-  box-shadow:0 14px 28px rgba(93,47,63,.3);overflow:hidden;background:linear-gradient(160deg,#f6ecd9,#e8dcc8);
+.muse{width:86px;height:86px;border-radius:50%;cursor:pointer;border:3.5px solid #fff;position:relative;
+  box-shadow:0 14px 28px rgba(93,47,63,.3);overflow:visible;background:linear-gradient(160deg,#f6ecd9,#e8dcc8);
   animation:bob 3.2s ease-in-out infinite;transition:transform .25s var(--spring);flex:0 0 auto}
 .muse:hover{transform:scale(1.08) rotate(-3deg)}
-.muse img{width:100%;height:100%;object-fit:cover;display:block}
+.muse img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .muse .fallback{width:100%;height:100%;display:none;place-items:center;font-size:34px;font-weight:900;color:var(--sage-deep)}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .muse.cheer{animation:cheer .8s var(--spring)}
 @keyframes cheer{0%{transform:scale(1)}30%{transform:scale(1.18) rotate(-6deg) translateY(-10px)}60%{transform:scale(1.05) rotate(5deg)}100%{transform:scale(1)}}
 .muse-hint{font-size:11.5px;color:var(--ink-soft);background:rgba(255,255,255,.75);border-radius:999px;padding:4px 10px}
+/* نشان تعداد کارهای مونده روی آواتار */
+.muse-badge{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:999px;
+  background:var(--pink-deep);color:#fff;font-size:13px;font-weight:800;display:none;place-items:center;
+  border:2.5px solid #fff;box-shadow:0 4px 10px rgba(194,24,91,.4);padding:0 6px;z-index:2}
+.muse-badge.show{display:grid}
+.muse-badge.done{background:var(--sage-deep)}
+.bubble-x{display:none;position:absolute;top:4px;inset-inline-start:6px;border:none;background:none;
+  cursor:pointer;font-size:15px;color:#c9a6b2;padding:6px;font-family:inherit;line-height:1}
 /* کاغذرنگی */
 .confetti{position:fixed;top:-14px;z-index:99;width:11px;height:16px;border-radius:2px;pointer-events:none;
   animation:fall linear forwards}
@@ -163,8 +171,16 @@ footer{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:26px;
 @media(max-width:560px){
   .wrap{padding:14px 12px 150px}
   .card{padding:16px}
-  .muse{width:72px;height:72px}
-  .assistant{bottom:12px;left:12px}
+  .muse{width:64px;height:64px}
+  .assistant{bottom:calc(12px + env(safe-area-inset-bottom));left:12px}
+  .assistant.collapsed .bubble{display:none}
+  .muse-hint{display:none}
+  .bubble-x{display:block}
+  .bubble{font-size:14px}
+  .task .check{width:32px;height:32px}
+  .btn3d{padding:12px 15px}
+  .navrow .title{font-size:17px}
+  .day-chip{width:44px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -239,16 +255,18 @@ footer{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:26px;
 </div>
 
 <!-- دستیار میوز -->
-<div class="assistant">
+<div class="assistant" id="assistant">
   <div class="bubble" id="bubble">
     <span class="who">میوز • دستیار تو</span>
     <span id="bubbleText">سلام حانیه! 👋</span><br>
     <button class="nextbtn" id="nextMsgBtn">یادآوری بعدی ←</button>
+    <button class="bubble-x" id="bubbleX" aria-label="بستن پیام">✕</button>
   </div>
   <div class="muse-row">
     <div class="muse" id="museAvatar" title="میوز — بزن روش!">
       <img src="avatar.webp" alt="میوز، دستیار تو" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
       <div class="fallback">م</div>
+      <span class="muse-badge" id="museBadge"></span>
     </div>
     <span class="muse-hint">👆 روی من بزن، یادآوری می‌کنم</span>
   </div>
@@ -391,6 +409,19 @@ function flashBubble(text){showBubble(text);msgIdx=0;restartMsgTimer();}
 function cycleMsg(){const m=buildMessages();msgIdx=(msgIdx+1)%m.length;showBubble(m[msgIdx]);}
 function restartMsgTimer(){clearInterval(msgTimer);msgTimer=setInterval(cycleMsg,45000);}
 function refreshAssistant(){const m=buildMessages();showBubble(m[msgIdx%m.length]);}
+/* نشان تعداد کارهای مونده روی آواتار (موبایل) */
+function updateBadge(){
+  const b=$('museBadge');const dk=dayKey(selected),list=store.days[dk]||[];
+  const left=list.filter(t=>!t.done).length;
+  if(!list.length){b.classList.remove('show');return;}
+  b.classList.add('show');
+  b.textContent=left===0?'✓':fa(left);
+  b.classList.toggle('done',left===0);
+}
+/* موبایل: حباب به‌صورت پیش‌فرض جمع است تا جلوی صفحه را نگیرد */
+const mqMobile=window.matchMedia('(max-width:560px)');
+function applyAssistantMode(){ $('assistant').classList.toggle('collapsed', mqMobile.matches); }
+if(mqMobile.addEventListener)mqMobile.addEventListener('change',applyAssistantMode);
 function cheer(){
   const av=$('museAvatar');av.classList.remove('cheer');void av.offsetWidth;av.classList.add('cheer');
   confetti();
@@ -449,13 +480,19 @@ $('backToday').onclick=()=>{selected=new Date();renderAll();};
 $('prevMonth').onclick=()=>{selected=addDays(firstOfMonth(selected),-1);selected=firstOfMonth(selected);renderAll();};
 $('nextMonth').onclick=()=>{selected=addDays(firstOfMonth(selected),daysInMonth(selected));renderAll();};
 $('nextMsgBtn').onclick=cycleMsg;
-$('museAvatar').onclick=cycleMsg;
+$('museAvatar').onclick=()=>{
+  const as=$('assistant');
+  if(as.classList.contains('collapsed')){as.classList.remove('collapsed');refreshAssistant();}
+  else cycleMsg();
+};
+$('bubbleX').onclick=()=>{ if(mqMobile.matches) $('assistant').classList.add('collapsed'); };
 
 /* ===== شروع ===== */
-function renderAll(){renderDay();renderMonth();}
+function renderAll(){renderDay();renderMonth();updateBadge();}
 (function init(){
   const tp=parts(new Date());
   $('todayChip').textContent='امروز: '+tp.wd+' '+fa(tp.jd)+' '+MONTHS[tp.jm-1]+' '+fa(tp.jy);
+  applyAssistantMode();
   renderAll();refreshAssistant();restartMsgTimer();
 })();
 </script>
